@@ -2,17 +2,19 @@ extends Control
 
 signal released(id: int, held: float, drag: Vector2)
 
-const OFFS: Array[Vector2] = [Vector2(-310, -100), Vector2(-300, -260), Vector2(-140, -250), Vector2(-130, -90)]
-const ATT: Array[String] = ["PASS", "THROUGH", "SHOOT", "SPRINT"]
-const DEF: Array[String] = ["SWITCH", "PRESS", "TACKLE", "SLIDE"]
-const BR := 68.0
+const OFFS: Array[Vector2] = [Vector2(-290, -120), Vector2(-310, -285), Vector2(-150, -240), Vector2(-150, -400), Vector2(-110, -90)]
+const RAD: Array[float] = [72.0, 62.0, 72.0, 58.0, 66.0]
+const ATT: Array[String] = ["PASS", "THROUGH", "SHOOT", "LOB", "SPRINT"]
+const DEF: Array[String] = ["SWITCH", "PRESS", "TACKLE", "SLIDE", "SPRINT"]
+const TINT: Array[Color] = [Color.DEEP_SKY_BLUE, Color.MEDIUM_PURPLE, Color.ORANGE_RED, Color.GOLD, Color.LIME_GREEN]
 
 var attack := true
 var dots := PackedVector2Array()
 var joy := Vector2.ZERO
-var fingers: Array[int] = [-1, -1, -1, -1]
-var times: Array[float] = [0.0, 0.0, 0.0, 0.0]
-var starts: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
+var fingers: Array[int] = [-1, -1, -1, -1, -1]
+var times: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
+var starts: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
+var cur: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
 var stick := -1
 var origin := Vector2.ZERO
 var knob := Vector2.ZERO
@@ -27,14 +29,15 @@ func is_held(id: int) -> bool:
 func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		if e.pressed:
-			for i in 4:
-				if fingers[i] < 0 and (size + OFFS[i]).distance_to(e.position) < BR * 1.15:
+			for i in 5:
+				if fingers[i] < 0 and (size + OFFS[i]).distance_to(e.position) < RAD[i] * 1.1:
 					fingers[i] = e.index
 					times[i] = 0.0
 					starts[i] = e.position
+					cur[i] = e.position
 					Input.vibrate_handheld(15)
 					return
-			if stick < 0 and e.position.x < size.x * 0.4:
+			if stick < 0 and e.position.x < size.x * 0.4 and e.position.y > 130.0:
 				stick = e.index
 				origin = e.position
 				knob = origin
@@ -42,34 +45,34 @@ func _input(e: InputEvent) -> void:
 			if e.index == stick:
 				stick = -1
 				joy = Vector2.ZERO
-			for i in 4:
+			for i in 5:
 				if fingers[i] == e.index:
 					fingers[i] = -1
 					released.emit(i, times[i], e.position - starts[i])
 		queue_redraw()
-	elif e is InputEventScreenDrag and e.index == stick:
-		var d: Vector2 = (e.position - origin).limit_length(100.0)
-		knob = origin + d
-		joy = d / 100.0 if d.length() > 15.0 else Vector2.ZERO
+	elif e is InputEventScreenDrag:
+		for i in 5:
+			if fingers[i] == e.index:
+				cur[i] = e.position
+		if e.index == stick:
+			var d: Vector2 = (e.position - origin).limit_length(100.0)
+			knob = origin + d
+			joy = d / 100.0 if d.length() > 15.0 else Vector2.ZERO
 		queue_redraw()
 
 func _process(dt: float) -> void:
-	for i in 4:
+	for i in 5:
 		if fingers[i] >= 0:
 			times[i] += dt
-			queue_redraw()
 
 func _draw() -> void:
-	for i in 4:
+	for i in 5:
 		var c := size + OFFS[i]
-		draw_circle(c, BR, Color(1, 1, 1, 0.45 if fingers[i] >= 0 else 0.2))
-		draw_string(ThemeDB.fallback_font, c + Vector2(-BR, 8), ATT[i] if attack else DEF[i], HORIZONTAL_ALIGNMENT_CENTER, BR * 2, 22)
-	if attack and fingers[2] >= 0:
-		draw_rect(Rect2(size + OFFS[2] + Vector2(-BR, -BR - 24), Vector2(BR * 2 * minf(times[2] / 0.9, 1.0), 12)), Color.ORANGE)
-	var mid := Vector2(size.x * 0.5, size.y - 84)
-	draw_rect(Rect2(mid - Vector2(105, 68), Vector2(210, 136)), Color(0, 0, 0, 0.35))
-	for i in dots.size():
-		draw_circle(mid + dots[i] * 2.0, 3.5, Color.RED if i < 11 else (Color.DODGER_BLUE if i < 22 else Color.WHITE))
-	if stick >= 0:
-		draw_circle(origin, 100, Color(1, 1, 1, 0.12))
-		draw_circle(knob, 45, Color(1, 1, 1, 0.4))
+		var down := fingers[i] >= 0
+		draw_circle(c, RAD[i], Color(TINT[i], 0.55) if down else Color(0.05, 0.07, 0.1, 0.5))
+		draw_arc(c, RAD[i] - 3.0, 0.0, TAU, 32, TINT[i], 5.0)
+		draw_string(ThemeDB.fallback_font, c + Vector2(-RAD[i], 8), ATT[i] if attack else DEF[i], HORIZONTAL_ALIGNMENT_CENTER, RAD[i] * 2.0, 22)
+	var at := origin if stick >= 0 else Vector2(190, size.y - 170)
+	draw_circle(at, 100, Color(0, 0, 0, 0.25))
+	draw_arc(at, 100, 0.0, TAU, 40, Color(1, 1, 1, 0.5), 3.0)
+	draw_circle(knob if stick >= 0 else at, 45, Color(1, 1, 1, 0.45))

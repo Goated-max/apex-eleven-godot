@@ -3,6 +3,7 @@ extends MeshInstance3D
 const R := 0.2
 var vel := Vector3.ZERO
 var spin := 0.0
+var wood := false
 
 func _init() -> void:
 	var s := SphereMesh.new()
@@ -38,6 +39,7 @@ func step(dt: float) -> int:
 		if post or bar:
 			position = old
 			vel.x *= -0.65
+			wood = true
 			return 0
 		if absf(p.z) < 3.66 and p.y < 2.44:
 			return 1 if p.x > 0.0 else -1
