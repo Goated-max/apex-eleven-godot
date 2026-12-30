@@ -81,6 +81,8 @@ func strike(i: int, kind: int, aim: float, power: float) -> void:
 	var v := Vector3(HL * s - p.x, 0, tz - p.z).normalized() * speed
 	v.y = vy
 	_kick(i, v, spin)
+	pose[i] = 6
+	act[i] = 0.45
 	shots[0 if i < 11 else 1] += 1
 
 func _shoot(i: int, aim: float, power: float) -> void:

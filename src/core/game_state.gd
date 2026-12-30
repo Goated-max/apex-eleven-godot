@@ -25,7 +25,7 @@ const Rig := preload("res://src/entities/rig.gd")
 const Stadium := preload("res://src/world/stadium.gd")
 const Sfx := preload("res://src/core/audio.gd")
 var sfx: Sfx
-var rigs: Array[MeshInstance3D] = []
+var rigs: Array[Rig] = []
 var phase := PackedFloat32Array()
 var act := PackedFloat32Array()
 var pose := PackedInt32Array() # 1 kick, 2 slide, 3 dive, 4 slide done

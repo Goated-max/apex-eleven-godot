@@ -11,8 +11,9 @@ func _ready() -> void:
 		players.append(p)
 		var sh := _add(p, _disc(0.55), shade, Vector3(0, 0.02, 0))
 		sh.scale.z = 0.7
-		var r := Rig.make(colors[(0 if i < 11 else 1) + (2 if i % 11 == 0 else 0)])
+		var r := Rig.new()
 		p.add_child(r)
+		r.setup(colors[(0 if i < 11 else 1) + (2 if i % 11 == 0 else 0)], Color(0.95, 0.95, 0.95) if i < 11 else Color(0.06, 0.08, 0.2), i % 11 + 1)
 		rigs.append(r)
 	vel.resize(22)
 	cool.resize(22)
@@ -71,6 +72,14 @@ func _physics_process(dt: float) -> void:
 		return
 	if party > 0.0:
 		party -= dt
+		for i in 22:
+			var scoring := (0 if i < 11 else 1) != next_kick
+			act[i] = 0.0
+			if scoring and i % 11 != 0:
+				_to(i, Vector3(ball.position.x * 0.8, 0, 20.0 + (i % 11) * 0.9), 5.0, dt)
+			else:
+				vel[i] = Vector3.ZERO
+			_animate(i, dt, scoring)
 		cam.follow(ball.position, true, dt)
 		if party <= 0.0:
 			_kickoff(next_kick)
@@ -109,7 +118,7 @@ func _physics_process(dt: float) -> void:
 		act[i] = maxf(0.0, act[i] - dt)
 		if i == taker:
 			vel[i] = Vector3.ZERO
-		elif act[i] > 0.0 and pose[i] >= 2:
+		elif act[i] > 0.0 and pose[i] >= 2 and pose[i] <= 4:
 			players[i].position += vel[i] * dt
 			vel[i] *= 1.0 - 2.0 * dt
 			if pose[i] == 2:

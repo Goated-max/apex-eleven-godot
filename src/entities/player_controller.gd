@@ -37,14 +37,12 @@ func _slide(i: int, dir: Vector3) -> void:
 	act[i] = 0.7
 	cool[i] = 0.9
 
-func _animate(i: int, dt: float) -> void:
-	var v := vel[i].length()
-	phase[i] += v * dt * 1.7
-	var m: ShaderMaterial = rigs[i].material_override
-	var busy := act[i] > 0.0
-	m.set_shader_parameter("phase", phase[i])
-	m.set_shader_parameter("amp", minf(v / 7.0, 1.0) * 0.9)
-	m.set_shader_parameter("kick", act[i] * 3.0 if busy and pose[i] == 1 else 0.0)
-	rigs[i].rotation.x = -1.3 if busy and (pose[i] == 2 or pose[i] == 4) else 0.0
-	rigs[i].rotation.z = -signf(players[i].basis.x.dot(vel[i])) * 1.4 if busy and pose[i] == 3 else 0.0
-	rigs[i].position.y = 0.25 if busy and pose[i] >= 2 else 0.0
+func _animate(i: int, dt: float, cheer: bool = false) -> void:
+	var r := rigs[i]
+	var p := players[i].position
+	if (Engine.get_physics_frames() + i) % 12 == 0:
+		var d := cam.position.distance_to(p)
+		r.set_lod(0 if d < 34.0 else (1 if d < 46.0 else 2))
+	if cam.is_position_in_frustum(p + Vector3.UP):
+		var busy := act[i] > 0.0
+		r.animate(vel[i].length(), pose[i] if busy else 0, act[i], signf(players[i].basis.x.dot(vel[i])), holder == i, cheer, dt)
