@@ -52,7 +52,6 @@ func _on_release(id: int, held: float, drag: Vector2 = Vector2.ZERO) -> void:
 				pick = i
 	elif id == 2:
 		vel[me] = (ball.position - players[me].position).normalized() * 11.0
-		pose[me] = 5
-		act[me] = 0.35
+		_tackle(me)
 	elif id == 3 and act[me] <= 0.0:
 		_slide(me, aim)

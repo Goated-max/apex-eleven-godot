@@ -10,6 +10,7 @@ func _kickoff(team: int) -> void:
 		p.reset_physics_interpolation()
 	ball.position = Vector3(0, 0.2, 0)
 	ball.vel = Vector3.ZERO
+	ball.netted = false
 	ball.reset_physics_interpolation()
 	holder = -1
 	taker = -1
@@ -75,6 +76,36 @@ func _take(id: int, aim: Vector3) -> void:
 	taker = -1
 	set_kind = ""
 
+func _foul(victim: int) -> void:
+	var team := 0 if victim < 11 else 1
+	var spot := players[victim].position
+	var gx := HL * _side(team * 11)
+	if absf(spot.x - gx) < 16.5 and absf(spot.z) < 20.16:
+		_set_piece(team, Vector3(gx - signf(gx) * 11.0, 0.2, 0), "PENALTY")
+	else:
+		_set_piece(team, Vector3(spot.x, 0.2, spot.z), "FREE KICK")
+
+func _tackle(i: int) -> void:
+	pose[i] = 5
+	act[i] = 0.35
+	cool[i] = 0.6
+	if taker >= 0 or holder < 0 or (holder < 11) == (i < 11):
+		return
+	var v := holder
+	var gap := players[v].position - players[i].position
+	if gap.length() > 1.8:
+		return
+	var behind := players[v].basis.z.dot(gap.normalized()) > 0.5
+	var roll := randf()
+	if behind and roll < 0.6:
+		_foul(v)
+	elif roll < 0.7:
+		holder = -1
+		last = 0 if i < 11 else 1
+		cool[v] = 0.8
+		cool[i] = 0.0
+		ball.vel = (players[i].position - ball.position) * Vector3(4, 0, 4)
+
 func _contest(i: int) -> void:
 	var p := players[i].position
 	if p.distance_to(Vector3(ball.position.x, 0, ball.position.z)) < 1.2 and ball.position.y < 0.8:
@@ -85,10 +116,4 @@ func _contest(i: int) -> void:
 		holder = -1
 		pose[i] = 4
 	elif holder >= 0 and (holder < 11) != (i < 11) and p.distance_to(players[holder].position) < 0.9:
-		var team := 0 if holder < 11 else 1
-		var spot := players[holder].position
-		var gx := HL * _side(team * 11)
-		if absf(spot.x - gx) < 16.5 and absf(spot.z) < 20.16:
-			_set_piece(team, Vector3(gx - signf(gx) * 11.0, 0.2, 0), "PENALTY")
-		else:
-			_set_piece(team, Vector3(spot.x, 0.2, spot.z), "FREE KICK")
+		_foul(holder)

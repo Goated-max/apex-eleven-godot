@@ -2,7 +2,7 @@ extends Control
 
 const KINDS: Array[String] = ["POWER SHOT", "FINESSE SHOT", "CHIP SHOT", "LOW DRIVEN"]
 const NAMES: Array[String] = ["Holt", "Okafor", "Lindqvist", "Moreau", "Tanaka", "Silveira", "Novak", "Haddad", "Brennan", "Castell", "Dunmore"]
-const MENU: Array[String] = ["RESUME", "RESTART", "LENGTH", "OVERLAY", "RESOLUTION", "OPACITY"]
+const MENU: Array[String] = ["RESUME", "RESTART", "LENGTH", "OVERLAY", "RESOLUTION", "OPACITY", "FORMATION"]
 const RED := Color("d93636")
 const BLUE := Color("2b62e3")
 const PANEL := Color(0.07, 0.08, 0.12, 0.9)
@@ -19,7 +19,7 @@ func _process(_dt: float) -> void:
 	queue_redraw()
 
 func _item(i: int) -> Rect2:
-	return Rect2(size * 0.5 + Vector2(-190, -240 + i * 82), Vector2(380, 70))
+	return Rect2(size * 0.5 + Vector2(-190, -290 + i * 82), Vector2(380, 70))
 
 func _input(e: InputEvent) -> void:
 	if not (e is InputEventScreenTouch and e.pressed):

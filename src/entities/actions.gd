@@ -16,6 +16,11 @@ func _mate(i: int, aim: Vector3) -> int:
 	for j in range(first, first + 11):
 		var d := players[j].position - players[i].position
 		var s := d.normalized().dot(aim.normalized()) * 2.0 - d.length() * 0.04
+		for k in range(11 - first, 22 - first):
+			var o := players[k].position - players[i].position
+			var along := clampf(o.dot(d) / maxf(d.length_squared(), 0.01), 0.0, 1.0)
+			if (o - d * along).length() < 2.0:
+				s -= 1.2
 		if j != i and s > top:
 			top = s
 			best = j
@@ -38,7 +43,7 @@ func _offside(i: int, j: int) -> void:
 func _send(i: int, at: Vector3, boost: float) -> void:
 	var d := at - players[i].position
 	d.y = 0.0
-	_kick(i, d.normalized() * clampf((d.length() * 0.8 + 7.0) * boost, 9.0, 28.0), 0.0)
+	_kick(i, d.normalized().rotated(Vector3.UP, randf_range(-0.2, 0.2) * (1.0 - stam[i])) * clampf((d.length() * 0.8 + 7.0) * boost, 9.0, 28.0), 0.0)
 
 func _pass(i: int, aim: Vector3) -> void:
 	var j := _mate(i, aim)

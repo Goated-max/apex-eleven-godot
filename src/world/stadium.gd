@@ -38,7 +38,6 @@ static func build(root: Node3D) -> void:
 		_slab(root, Vector3(108, 0.2, 7.2), Vector3(0, 1.7, s * 41.4), Vector3(-s * 0.59, 0, 0), grey)
 		_slab(root, Vector3(11.5, 0.2, 70), Vector3(s * 62.2, 2.9, 0), Vector3(0, 0, s * 0.59), grey)
 		_slab(root, Vector3(100, 0.8, 0.2), Vector3(0, 0.4, s * 37.0), Vector3.ZERO, Color(0.9, 0.45, 0.05))
-		_slab(root, Vector3(2.0, 2.44, 7.32), Vector3(s * 53.55, 1.22, 0), Vector3.ZERO, Color(1, 1, 1, 0.18))
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.65, 0.85)
 	var mm := MultiMesh.new()

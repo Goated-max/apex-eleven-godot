@@ -20,6 +20,13 @@ func _ready() -> void:
 	phase.resize(22)
 	act.resize(22)
 	pose.resize(22)
+	stam.resize(22)
+	stam.fill(1.0)
+	for end in [-1.0, 1.0]:
+		var n := Net.new()
+		add_child(n)
+		n.setup(end)
+		nets.append(n)
 	ring = _add(self, _disc(0.8), _mat(Color(1, 0.9, 0.1, 0.5)), Vector3.ZERO)
 	bshadow = _add(self, _disc(0.28), shade, Vector3.ZERO)
 	ball = Ball.new()
@@ -50,6 +57,8 @@ func setting(i: int) -> void:
 		overlay.visible = not overlay.visible
 	elif i == 4:
 		scaler.enabled = not scaler.enabled
+	elif i == 6:
+		form[0] = 1 - form[0]
 	else:
 		pad.modulate.a = 0.35 if pad.modulate.a > 0.9 else pad.modulate.a + 0.325
 
@@ -58,6 +67,8 @@ func setting_label(i: int) -> String:
 		return "DEBUG OVERLAY: " + ("ON" if overlay.visible else "OFF")
 	if i == 4:
 		return "DYNAMIC RESOLUTION: " + ("ON" if scaler.enabled else "OFF")
+	if i == 6:
+		return "FORMATION: " + ("4-4-2" if form[0] == 1 else "4-3-3")
 	return "CONTROL OPACITY: %d%%" % roundi(pad.modulate.a * 100.0)
 
 func ai_state() -> String:
@@ -72,6 +83,7 @@ func _physics_process(dt: float) -> void:
 		return
 	if party > 0.0:
 		party -= dt
+		_net_step(dt)
 		for i in 22:
 			var scoring := (0 if i < 11 else 1) != next_kick
 			act[i] = 0.0
@@ -161,3 +173,10 @@ func _physics_process(dt: float) -> void:
 	ring.position = players[me].position + Vector3(0, 0.04, 0)
 	bshadow.position = Vector3(ball.position.x, 0.03, ball.position.z)
 	bshadow.scale = Vector3.ONE * (1.0 + ball.position.y * 0.15)
+
+func _net_step(dt: float) -> void:
+	ball.step(dt)
+	bshadow.position = Vector3(ball.position.x, 0.03, ball.position.z)
+	if ball.net_hit != Vector3.ZERO:
+		nets[0 if ball.net_hit.x < 0.0 else 1].ripple(ball.net_hit)
+		ball.net_hit = Vector3.ZERO

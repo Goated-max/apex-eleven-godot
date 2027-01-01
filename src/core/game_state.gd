@@ -52,3 +52,9 @@ var overlay: Overlay
 
 func _side(i: int) -> float:
 	return half if i < 11 else -half
+
+const Net := preload("res://src/world/goal_net.gd")
+const SHAPE442: Array[Vector2] = [Vector2(-50, 0), Vector2(-35, -22), Vector2(-38, -8), Vector2(-38, 8), Vector2(-35, 22), Vector2(-20, -22), Vector2(-23, -7), Vector2(-23, 7), Vector2(-20, 22), Vector2(-6, -8), Vector2(-6, 8)]
+var form := [0, 1]
+var stam := PackedFloat32Array()
+var nets: Array[Net] = []
